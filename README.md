@@ -85,11 +85,14 @@ A partida roda localmente no navegador. O jogo não envia movimentos, nomes ou d
 - melhorar acessibilidade de menus, diálogos e indicadores da interface;
 - adicionar uma página de changelog para as próximas versões.
 
-## Projetos relacionados
+## Jogos relacionados
 
-- [Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/) · [abrir arcade](https://gabriel-lucio-arcade-c27ec.web.app/)
-- [Portfólio de projetos](https://github.com/gabrielaraujo-eng/projetos)
-
+- [Aethra Online](https://github.com/gabrielaraujo-eng/aethra-online)
+- [Bastião 3D](https://github.com/gabrielaraujo-eng/bastiao-3d)
+- [SuperMauricio](https://github.com/gabrielaraujo-eng/super-mauricio)
+- [Clicker](https://github.com/gabrielaraujo-eng/clicker)
+- [Cassino Pixel](https://github.com/gabrielaraujo-eng/cassino-pixel)
+- [5h no Banheiro](https://github.com/gabrielaraujo-eng/5h-no-banheiro)
 
 ## Créditos
 
