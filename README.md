@@ -1,7 +1,5 @@
 # Xadrez
 
-![Banner de Xadrez](./assets/xadrez-banner.png)
-
 > partida de xadrez no navegador contra o computador, criada por [Gabriel Lúcio de Araújo](https://github.com/gabrielaraujo-eng).
 
 <p align="center">
