@@ -31,7 +31,7 @@ Esta versão foi organizada como um projeto independente a partir do jogo public
 - banner e favicon próprios do jogo;
 - remoção dos arquivos de coleta de dados e dos backups técnicos.
 
-**Xadrez** preserva as funcionalidades centrais do jogo: O jogo preserva o tabuleiro interativo, seleção de peças, validação de movimentos, xeque, xeque-mate, empate e o adversário controlado pelo computador.
+**Xadrez** preserva as funcionalidades centrais do jogo: O jogo preserva o tabuleiro interativo, seleção de peças, validação de movimentos, xeque, xeque-mate, empate e o adversário controlado pelo computador. A interface foi aprimorada com coordenadas, histórico em formato de partida, peças capturadas, promoção escolhida pelo jogador, desfazer da última rodada, virar tabuleiro e abandono de partida.
 
 ## Controles
 
@@ -67,6 +67,8 @@ Não há backend próprio neste repositório.
 ```text
 .
 ├── index.html                 # versão atual do jogo
+├── app.js                     # motor, IA e controles da partida
+├── style.css                  # interface responsiva do tabuleiro
 ├── assets/                    # banner e favicon do projeto
 ├── versoes-antigas/           # versões históricas preservadas
 ├── README.md                  # documentação do projeto
@@ -79,7 +81,6 @@ A partida roda localmente no navegador. O jogo não envia movimentos, nomes ou d
 
 ## Roadmap
 
-- separar CSS e JavaScript em módulos menores sem alterar a experiência atual;
 - adicionar testes de fumaça para a abertura e o fluxo principal;
 - revisar o carregamento das dependências CDN e oferecer uma estratégia offline;
 - melhorar acessibilidade de menus, diálogos e indicadores da interface;
