@@ -18,7 +18,7 @@
 - **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/xadrez)**
 - **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
 
-A versão atual deste repositório é **2.1** e permanece na raiz do projeto. A versão anterior foi preservada como [`xadrez1.0`](./versoes-antigas/xadrez1.0/).
+A versão atual deste repositório é **2.2** e permanece na raiz do projeto. A versão anterior foi preservada como [`xadrez1.0`](./versoes-antigas/xadrez1.0/).
 
 ## O que foi melhorado nesta separação
 
@@ -106,3 +106,4 @@ As versões antigas preservadas foram organizadas em [`versoes-antigas/`](./vers
 
 - `xadrez1.0` — versão anterior, preservada antes da reformulação da interface e do motor separado
 - `xadrez2.0` — versão preservada antes das melhorias de acessibilidade
+- `xadrez2.1` — versão preservada antes da melhoria dedicada de foco visível
