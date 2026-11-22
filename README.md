@@ -18,7 +18,7 @@
 - **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/xadrez)**
 - **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
 
-A versão atual deste repositório é **2.0** e permanece na raiz do projeto. A versão anterior foi preservada como [`xadrez1.0`](./versoes-antigas/xadrez1.0/).
+A versão atual deste repositório é **2.1** e permanece na raiz do projeto. A versão anterior foi preservada como [`xadrez1.0`](./versoes-antigas/xadrez1.0/).
 
 ## O que foi melhorado nesta separação
 
@@ -41,6 +41,7 @@ Esta versão foi organizada como um projeto independente a partir do jogo public
 | Mover peça | clicar na casa de destino | tocar na casa de destino |
 | Reiniciar partida | botão **Nova partida** | botão na interface |
 | Consultar estado | painel do tabuleiro | painel da interface |
+| Acessibilidade | Tab percorre casas e o estado é anunciado | instruções e estado textual disponíveis |
 
 As jogadas válidas, xeque, xeque-mate, empate e movimentos especiais são tratados pelo motor separado em `app.js`.
 
@@ -104,3 +105,4 @@ Criado por **Gabriel Lúcio de Araújo**. A versão publicada neste repositório
 As versões antigas preservadas foram organizadas em [`versoes-antigas/`](./versoes-antigas/), cada uma em sua própria pasta. A versão atual permanece na raiz e continua sendo a referência publicada.
 
 - `xadrez1.0` — versão anterior, preservada antes da reformulação da interface e do motor separado
+- `xadrez2.0` — versão preservada antes das melhorias de acessibilidade
