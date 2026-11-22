@@ -218,12 +218,12 @@ function concluirJogadaHumana(movimento) {
     origemPendente = null;
     const pecaMovida = tabuleiro[origem.linha][origem.coluna];
     executarJogada(origem.linha, origem.coluna, movimento.linha, movimento.coluna, movimento);
+    vez = "pretas";
     lastMoveHTML.textContent = `Última jogada: ${nomePeca(pecaMovida)} de ${casaNome(origem.linha, origem.coluna)} para ${casaNome(movimento.linha, movimento.coluna)}.`;
     ultimoMovimento = { origem: {...origem}, destino: {...movimento} };
     desenhar();
     verificarEstado();
     if(!jogoAcabou) {
-        vez = "pretas";
         atualizarStatus();
         computadorTimer = setTimeout(jogadaComputador, 280);
     }
@@ -316,6 +316,8 @@ function movimentosPseudo(
         }
 
         const destino = board[l][c];
+
+        if(destino && destino.toLowerCase() === "k") return false;
 
         if(!destino) {
 
@@ -411,6 +413,7 @@ function movimentosPseudo(
 
             if(
                 destino &&
+                destino.toLowerCase() !== "k" &&
                 ehBranca(destino) !== branca
             ) {
 
@@ -1121,6 +1124,7 @@ function movimentosLegais(
 
 
     for(const movimento of pseudo) {
+        if(board[movimento.linha][movimento.coluna]?.toLowerCase() === "k") continue;
 
         const novo =
             aplicarMovimento(
