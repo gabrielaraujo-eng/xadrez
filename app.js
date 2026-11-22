@@ -17,6 +17,7 @@ const newGameButton = document.getElementById("new-game");
 const flipBoardButton = document.getElementById("flip-board");
 const resignButton = document.getElementById("resign");
 const difficultyButton = document.getElementById("difficulty-button");
+const lastMoveHTML = document.getElementById("last-move");
 
 
 /* =========================================================
@@ -127,6 +128,8 @@ function criarTabuleiro() {
 ========================================================= */
 
 function desenhar() {
+    tabuleiroHTML.setAttribute("aria-rowcount", "8");
+    tabuleiroHTML.setAttribute("aria-colcount", "8");
     tabuleiroHTML.innerHTML = "";
     for(let visualLinha = 0; visualLinha < 8; visualLinha++) {
         const linha = orientacao === "brancas" ? visualLinha : 7 - visualLinha;
@@ -138,7 +141,10 @@ function desenhar() {
             casa.dataset.linha = linha;
             casa.dataset.coluna = coluna;
             casa.setAttribute("role", "gridcell");
-            casa.setAttribute("aria-label", `${casaNome(linha, coluna)}${tabuleiro[linha][coluna] ? `, ${nomePeca(tabuleiro[linha][coluna])}` : " vazia"}`);
+            casa.setAttribute("aria-rowindex", String(linha + 1));
+            casa.setAttribute("aria-colindex", String(coluna + 1));
+            casa.setAttribute("aria-selected", String(Boolean(selecionada && selecionada.linha === linha && selecionada.coluna === coluna)));
+            casa.setAttribute("aria-label", `Casa ${casaNome(linha, coluna)}${tabuleiro[linha][coluna] ? `, ${nomePeca(tabuleiro[linha][coluna])}` : ", vazia"}`);
             const peca = tabuleiro[linha][coluna];
             if(peca) {
                 const span = document.createElement("span");
@@ -210,7 +216,9 @@ function pecaEhPromovida(peca, linhaDestino) {
 function concluirJogadaHumana(movimento) {
     const origem = origemPendente || selecionada || movimento.origem;
     origemPendente = null;
+    const pecaMovida = tabuleiro[origem.linha][origem.coluna];
     executarJogada(origem.linha, origem.coluna, movimento.linha, movimento.coluna, movimento);
+    lastMoveHTML.textContent = `Última jogada: ${nomePeca(pecaMovida)} de ${casaNome(origem.linha, origem.coluna)} para ${casaNome(movimento.linha, movimento.coluna)}.`;
     ultimoMovimento = { origem: {...origem}, destino: {...movimento} };
     desenhar();
     verificarEstado();
@@ -1370,6 +1378,8 @@ function executarJogada(
         c2
     );
 
+
+    lastMoveHTML.textContent = `Última jogada do computador: ${nomePeca(peca)} de ${casaNome(l1, c1)} para ${casaNome(l2, c2)}.`;
 
     adicionarHistorico(
         peca,
