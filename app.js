@@ -2363,9 +2363,9 @@ function atualizarStatus() {
 ========================================================= */
 
 function trocarDificuldade() {
-    if(nivel === 2) { nivel = 3; dificuldadeHTML.textContent = "Elo 1600"; }
-    else if(nivel === 3) { nivel = 4; dificuldadeHTML.textContent = "Elo 2000"; }
-    else { nivel = 2; dificuldadeHTML.textContent = "Elo 1200"; }
+    if(nivel === 2) { nivel = 3; dificuldadeHTML.textContent = "Força 2 — busca média"; }
+    else if(nivel === 3) { nivel = 4; dificuldadeHTML.textContent = "Força 3 — busca profunda"; }
+    else { nivel = 2; dificuldadeHTML.textContent = "Força 1 — busca curta"; }
 }
 
 /* =========================================================
