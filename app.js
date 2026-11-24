@@ -77,6 +77,7 @@ let estadosAnteriores = [];
 let computadorTimer = null;
 let movimentoEmPromocao = null;
 let origemPendente = null;
+let cacheIA = new Map();
 
 
 /* =========================================================
@@ -148,8 +149,10 @@ function desenhar() {
             const peca = tabuleiro[linha][coluna];
             if(peca) {
                 const span = document.createElement("span");
-                span.className = "piece";
+                // A cor da peça depende do lado, nunca da cor da casa.
+                span.className = `piece ${ehBranca(peca) ? "piece--white" : "piece--black"}`;
                 span.textContent = pecas[peca];
+                span.setAttribute("aria-hidden", "true");
                 casa.appendChild(span);
             }
             if((linha === 7 && orientacao === "brancas") || (linha === 0 && orientacao === "pretas")) {
@@ -1685,132 +1688,97 @@ function valorMovimento(
    AVALIAÇÃO DA POSIÇÃO
 ========================================================= */
 
-function avaliar(board) {
+// Bônus posicionais vistos do lado das brancas. Para as pretas, as linhas
+// são espelhadas, evitando que a IA dependa de sequências pré-programadas.
+const tabelasPosicao = {
+    p: [
+        [0,0,0,0,0,0,0,0], [8,10,10,-4,-4,10,10,8],
+        [5,5,8,14,14,8,5,5], [2,2,5,12,12,5,2,2],
+        [0,0,0,10,10,0,0,0], [3,-2,-4,0,0,-4,-2,3],
+        [3,4,4,-8,-8,4,4,3], [0,0,0,0,0,0,0,0]
+    ],
+    n: [
+        [-50,-35,-25,-25,-25,-25,-35,-50], [-30,-12,0,4,4,0,-12,-30],
+        [-15,4,12,16,16,12,4,-15], [-10,6,16,20,20,16,6,-10],
+        [-10,2,14,18,18,14,2,-10], [-15,0,8,12,12,8,0,-15],
+        [-30,-12,0,2,2,0,-12,-30], [-50,-35,-25,-25,-25,-25,-35,-50]
+    ],
+    b: [
+        [-20,-10,-10,-10,-10,-10,-10,-20], [-8,4,0,8,8,0,4,-8],
+        [-6,6,8,10,10,8,6,-6], [-4,2,10,12,12,10,2,-4],
+        [-4,2,10,12,12,10,2,-4], [-6,6,8,10,10,8,6,-6],
+        [-8,4,0,8,8,0,4,-8], [-20,-10,-10,-10,-10,-10,-10,-20]
+    ],
+    r: [
+        [0,0,4,7,7,4,0,0], [-5,0,0,0,0,0,0,-5],
+        [-5,0,0,0,0,0,0,-5], [-5,0,0,0,0,0,0,-5],
+        [-5,0,0,0,0,0,0,-5], [-5,0,0,0,0,0,0,-5],
+        [5,10,10,10,10,10,10,5], [0,0,4,7,7,4,0,0]
+    ],
+    q: [
+        [-15,-8,-5,-3,-3,-5,-8,-15], [-8,0,4,0,0,4,0,-8],
+        [-5,4,6,6,6,6,4,-5], [-3,0,6,8,8,6,0,-3],
+        [0,0,6,8,8,6,0,0], [-5,4,6,6,6,6,4,-5],
+        [-8,0,4,0,0,4,0,-8], [-15,-8,-5,-3,-3,-5,-8,-15]
+    ],
+    k: [
+        [-30,-40,-40,-50,-50,-40,-40,-30], [-30,-40,-40,-50,-50,-40,-40,-30],
+        [-20,-30,-30,-40,-40,-30,-30,-20], [-10,-20,-20,-30,-30,-20,-20,-10],
+        [10,8,0,-10,-10,0,8,10], [15,15,5,0,0,5,15,15],
+        [25,25,15,5,5,15,25,25], [20,30,15,0,0,15,30,20]
+    ]
+};
 
+function valorPosicional(peca, linha, coluna) {
+    const tipo = peca.toLowerCase();
+    const tabela = tabelasPosicao[tipo];
+    if(!tabela) return 0;
+    const linhaVista = ehBranca(peca) ? linha : 7 - linha;
+    const valor = tabela[linhaVista][coluna];
+    return ehBranca(peca) ? -valor : valor;
+}
+
+function avaliarEstruturaPeoes(board) {
+    let valor = 0;
+    for(const branca of [true, false]) {
+        const arquivos = Array(8).fill(0);
+        for(let l = 0; l < 8; l++) for(let c = 0; c < 8; c++) {
+            const peca = board[l][c];
+            if(peca && peca.toLowerCase() === "p" && ehBranca(peca) === branca) arquivos[c]++;
+        }
+        for(const quantidade of arquivos) if(quantidade > 1) valor += (branca ? -1 : 1) * (quantidade - 1) * 14;
+        for(let c = 0; c < 8; c++) if(arquivos[c] && !arquivos[c - 1] && !arquivos[c + 1]) valor += branca ? -10 : 10;
+    }
+    return valor;
+}
+
+function avaliar(board, avaliacaoRapida = false) {
     let pontuacao = 0;
-
-
-    /* MATERIAL */
+    let bisposBrancos = 0;
+    let bisposPretos = 0;
 
     for(let l = 0; l < 8; l++) {
-
         for(let c = 0; c < 8; c++) {
-
-            const peca =
-                board[l][c];
-
+            const peca = board[l][c];
             if(!peca) continue;
-
-
-            const tipo =
-                peca.toLowerCase();
-
-
-            let valor =
-                valores[tipo];
-
-
-            /* PEÕES MAIS AVANÇADOS */
-
-            if(tipo === "p") {
-
-                const progresso =
-                    ehPreta(peca)
-                    ? l
-                    : 7 - l;
-
-                valor +=
-                    progresso * 8;
-            }
-
-
-            /* CENTRO */
-
-            if(
-                (
-                    l === 3 ||
-                    l === 4
-                ) &&
-                (
-                    c === 3 ||
-                    c === 4
-                )
-            ) {
-
-                valor += 35;
-            }
-
-
-            /* CENTRO PRÓXIMO */
-
-            if(
-                l >= 2 &&
-                l <= 5 &&
-                c >= 2 &&
-                c <= 5
-            ) {
-
-                valor += 8;
-            }
-
-
-            if(ehPreta(peca)) {
-
-                pontuacao += valor;
-
-            } else {
-
-                pontuacao -= valor;
-            }
+            const tipo = peca.toLowerCase();
+            const valor = valores[tipo] + valorPosicional(peca, l, c);
+            pontuacao += ehPreta(peca) ? valor : -valor;
+            if(tipo === "b") ehBranca(peca) ? bisposBrancos++ : bisposPretos++;
         }
     }
 
+    if(bisposPretos >= 2) pontuacao += 28;
+    if(bisposBrancos >= 2) pontuacao -= 28;
 
-    /* MOBILIDADE */
-
-    const movimentosPretos =
-        todosMovimentos(
-            board,
-            false
-        ).length;
-
-
-    const movimentosBrancos =
-        todosMovimentos(
-            board,
-            true
-        ).length;
-
-
-    pontuacao +=
-        (movimentosPretos -
-        movimentosBrancos) * 3;
-
-
-    /* SEGURANÇA DOS REIS */
-
-    pontuacao +=
-        avaliarSegurancaRei(
-            board,
-            false
-        );
-
-
-    pontuacao -=
-        avaliarSegurancaRei(
-            board,
-            true
-        );
-
-
-    /* DESENVOLVIMENTO */
-
-    pontuacao +=
-        avaliarDesenvolvimento(
-            board
-        );
-
-
+    if(!avaliacaoRapida) {
+        const movimentosPretos = todosMovimentos(board, false).length;
+        const movimentosBrancos = todosMovimentos(board, true).length;
+        pontuacao += (movimentosPretos - movimentosBrancos) * 4;
+    }
+    pontuacao += avaliarSegurancaRei(board, false) - avaliarSegurancaRei(board, true);
+    pontuacao += avaliarDesenvolvimento(board);
+    pontuacao += avaliarEstruturaPeoes(board);
     return pontuacao;
 }
 
@@ -1951,6 +1919,33 @@ function avaliarDesenvolvimento(
    MINIMAX + ALPHA BETA
 ========================================================= */
 
+function chavePosicao(board, profundidade, maximizando) {
+    return `${board.map(linha => linha.map(peca => peca || ".").join("")).join("/")}|${profundidade}|${maximizando ? "p" : "b"}`;
+}
+
+function movimentoTatico(movimento, board) {
+    const destino = board[movimento.destino.linha][movimento.destino.coluna];
+    return Boolean(destino || movimento.destino.enPassant || movimento.destino.promocao);
+}
+
+function buscaQuiescente(board, alpha, beta, maximizando, extensao = 1) {
+    const estatico = avaliar(board, true);
+    if(extensao === 0) return estatico;
+    if(maximizando && estatico >= beta) return estatico;
+    if(!maximizando && estatico <= alpha) return estatico;
+    if(maximizando) alpha = Math.max(alpha, estatico);
+    else beta = Math.min(beta, estatico);
+
+    const movimentos = todosMovimentos(board, maximizando).filter(m => movimentoTatico(m, board));
+    ordenarMovimentos(movimentos, board);
+    for(const movimento of movimentos) {
+        const valor = buscaQuiescente(aplicarMovimento(board, movimento.origem, movimento.destino), alpha, beta, !maximizando, extensao - 1);
+        if(maximizando) { alpha = Math.max(alpha, valor); if(alpha >= beta) break; }
+        else { beta = Math.min(beta, valor); if(beta <= alpha) break; }
+    }
+    return maximizando ? alpha : beta;
+}
+
 function minimax(
     board,
     profundidade,
@@ -1958,6 +1953,9 @@ function minimax(
     beta,
     maximizando
 ) {
+    const chave = chavePosicao(board, profundidade, maximizando);
+    const salvo = cacheIA.get(chave);
+    if(salvo !== undefined) return salvo;
 
     const movimentos =
         todosMovimentos(
@@ -1995,8 +1993,9 @@ function minimax(
 
 
     if(profundidade === 0) {
-
-        return avaliar(board);
+        const valor = buscaQuiescente(board, alpha, beta, maximizando);
+        cacheIA.set(chave, valor);
+        return valor;
     }
 
 
@@ -2055,6 +2054,7 @@ function minimax(
         }
 
 
+        cacheIA.set(chave, melhor);
         return melhor;
 
     } else {
@@ -2106,6 +2106,7 @@ function minimax(
         }
 
 
+        cacheIA.set(chave, melhor);
         return melhor;
     }
 }
@@ -2116,6 +2117,7 @@ function minimax(
 ========================================================= */
 
 function escolherMelhorMovimento() {
+    cacheIA = new Map();
 
     const movimentos =
         todosMovimentos(
@@ -2385,6 +2387,7 @@ function reiniciar() {
     ultimoMovimento = null;
     roque = {brancoRei:true, brancoTorreA:true, brancoTorreH:true, pretoRei:true, pretoTorreA:true, pretoTorreH:true};
     enPassant = null;
+    cacheIA = new Map();
     atualizarHistorico();
     atualizarStatus();
     desenhar();

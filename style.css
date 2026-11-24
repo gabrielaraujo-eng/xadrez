@@ -53,13 +53,14 @@ button { font: inherit; }
 #tabuleiro { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); aspect-ratio: 1; overflow: hidden; border: 3px solid #172630; border-radius: 15px; box-shadow: 0 15px 38px rgba(0,0,0,.48); }
 .casa { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; font-family: 'Times New Roman', serif; font-size: clamp(30px, 7.5vw, 74px); line-height: 1; transition: filter .16s, transform .16s; }
 .casa::before { content: ''; position: absolute; inset: 0; pointer-events: none; }
-.clara { color: #17232a; background: var(--light-square); }
-.escura { color: #f7f6ee; background: var(--dark-square); }
+.clara { background: var(--light-square); }
+.escura { background: var(--dark-square); }
 .casa:hover { filter: brightness(1.09) saturate(1.05); }
 .casa:focus-visible { z-index: 8; outline: 4px solid #ffdc67; outline-offset: -5px; box-shadow: inset 0 0 0 3px #081016, 0 0 0 2px #fff; }
 .casa .piece { position: relative; z-index: 2; filter: drop-shadow(0 4px 3px rgba(0,0,0,.35)); }
-.clara .piece { text-shadow: 0 1px rgba(255,255,255,.8), 0 3px 2px rgba(0,0,0,.35); }
-.escura .piece { text-shadow: 0 2px 2px rgba(0,0,0,.55); }
+/* As peças mantêm a cor do lado em qualquer casa do tabuleiro. */
+.piece--white { color: #fffdf6; text-shadow: 0 1px rgba(255,255,255,.9), 0 3px 2px rgba(0,0,0,.48); }
+.piece--black { color: #18252b; text-shadow: 0 1px rgba(255,255,255,.25), 0 3px 2px rgba(0,0,0,.5); }
 .casa::after { content: ''; position: absolute; z-index: 3; width: 18%; aspect-ratio: 1; border-radius: 50%; background: rgba(20,37,44,.55); transform: scale(0); transition: transform .15s; }
 .casa.movimento::after { transform: scale(1); }
 .casa.captura::after { width: 82%; background: transparent; border: 5px solid rgba(242,122,122,.76); transform: scale(1); }
