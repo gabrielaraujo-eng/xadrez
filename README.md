@@ -18,7 +18,7 @@
 - **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/xadrez)**
 - **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
 
-A versão atual deste repositório é **2.7.0** e permanece na raiz do projeto. Esta versão inclui a IA corrigida e fortalecida, além do modo local para dois jogadores. A versão anterior foi preservada como [`xadrez2.6.3`](./versoes-antigas/xadrez2.6.3/).
+A versão atual deste repositório é **2.8.0** e permanece na raiz do projeto. Esta versão inclui a IA corrigida e fortalecida. A versão anterior, com o modo local para dois jogadores, foi preservada como [`xadrez2.7`](./versoes-antigas/xadrez2.7/).
 
 ## O que foi melhorado nesta separação
 
@@ -38,7 +38,7 @@ Esta versão foi organizada como um projeto independente a partir do jogo public
 
 ## Controles
 
-> **Versão atual para jogadores: 2.7.0** — agora com modo local para dois jogadores.
+> **Versão atual para jogadores: 2.8.0** — IA fortalecida e modo local para dois jogadores.
 
 | Ação | Teclado e mouse | Touch |
 | --- | --- | --- |
@@ -124,6 +124,7 @@ As versões antigas preservadas foram organizadas em [`versoes-antigas/`](./vers
 - `xadrez2.2` — versão preservada antes da correção do xeque-mate
 - `xadrez2.3` — versão preservada antes da documentação da fonte de verdade
 - `xadrez2.4` — versão preservada antes da melhoria completa da identidade visual
-- `xadrez2.6.3` — versão preservada antes do modo local para dois jogadores e da IA fortalecida
+- `xadrez2.6.3` — versão preservada antes do modo local para dois jogadores
+- `xadrez2.7` — versão preservada antes da correção e do fortalecimento da IA
 
-A versão 2.7.0 permanece na raiz e é a versão publicada.
+A versão 2.8.0 permanece na raiz e é a versão publicada.
