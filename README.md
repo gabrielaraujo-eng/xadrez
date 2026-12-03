@@ -57,7 +57,7 @@ A versão publicada e mantida do jogo está na raiz: `index.html` carrega o moto
 
 ## Rodar localmente
 
-O projeto não precisa de build nem de dependências instaladas. Os testes do motor podem ser executados com `node testes/motor.test.js`. Sirva a pasta por HTTP para que os recursos do navegador funcionem normalmente:
+O projeto não precisa de build nem de dependências instaladas. Os testes do motor e da IA podem ser executados com `node testes/motor.test.js` e `node testes/ia.test.js`. Sirva a pasta por HTTP para que os recursos do navegador funcionem normalmente:
 
 ```bash
 python3 -m http.server 8000

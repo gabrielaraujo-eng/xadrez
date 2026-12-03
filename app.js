@@ -302,8 +302,12 @@ function copiarBoard(board) {
 function movimentosPseudo(
     linha,
     coluna,
-    board
+    board,
+    contexto = null
 ) {
+
+    const direitosRoque = contexto?.roque || roque;
+    const alvoEnPassant = contexto?.enPassant || enPassant;
 
     const peca = board[linha][coluna];
 
@@ -439,9 +443,9 @@ function movimentosPseudo(
             /* EN PASSANT */
 
             if(
-                enPassant &&
-                enPassant.linha === l &&
-                enPassant.coluna === c
+                alvoEnPassant &&
+                alvoEnPassant.linha === l &&
+                alvoEnPassant.coluna === c
             ) {
 
                 resultado.push({
@@ -579,8 +583,8 @@ function movimentosPseudo(
         ) {
 
             if(
-                roque.brancoRei &&
-                roque.brancoTorreH &&
+                direitosRoque.brancoRei &&
+                direitosRoque.brancoTorreH &&
 
                 board[7][7] === "R" &&
 
@@ -616,8 +620,8 @@ function movimentosPseudo(
 
 
             if(
-                roque.brancoRei &&
-                roque.brancoTorreA &&
+                direitosRoque.brancoRei &&
+                direitosRoque.brancoTorreA &&
 
                 board[7][0] === "R" &&
 
@@ -663,8 +667,8 @@ function movimentosPseudo(
         ) {
 
             if(
-                roque.pretoRei &&
-                roque.pretoTorreH &&
+                direitosRoque.pretoRei &&
+                direitosRoque.pretoTorreH &&
 
                 board[0][7] === "r" &&
 
@@ -700,8 +704,8 @@ function movimentosPseudo(
 
 
             if(
-                roque.pretoRei &&
-                roque.pretoTorreA &&
+                direitosRoque.pretoRei &&
+                direitosRoque.pretoTorreA &&
 
                 board[0][0] === "r" &&
 
@@ -1117,7 +1121,8 @@ function movimentosLegais(
     linha,
     coluna,
     board,
-    branca
+    branca,
+    contexto = null
 ) {
 
     const peca =
@@ -1129,7 +1134,8 @@ function movimentosLegais(
         movimentosPseudo(
             linha,
             coluna,
-            board
+            board,
+            contexto
         );
 
     const legais = [];
@@ -1171,7 +1177,8 @@ function movimentosLegais(
 
 function todosMovimentos(
     board,
-    branca
+    branca,
+    contexto = null
 ) {
 
     const resultado = [];
@@ -1196,7 +1203,8 @@ function todosMovimentos(
                     l,
                     c,
                     board,
-                    branca
+                    branca,
+                    contexto
                 );
 
 
@@ -1229,18 +1237,19 @@ function atualizarRoque(
     l1,
     c1,
     l2,
-    c2
+    c2,
+    direitos = roque
 ) {
 
     if(peca === "K") {
 
-        roque.brancoRei = false;
+        direitos.brancoRei = false;
     }
 
 
     if(peca === "k") {
 
-        roque.pretoRei = false;
+        direitos.pretoRei = false;
     }
 
 
@@ -1250,14 +1259,14 @@ function atualizarRoque(
             l1 === 7 &&
             c1 === 0
         ) {
-            roque.brancoTorreA = false;
+            direitos.brancoTorreA = false;
         }
 
         if(
             l1 === 7 &&
             c1 === 7
         ) {
-            roque.brancoTorreH = false;
+            direitos.brancoTorreH = false;
         }
     }
 
@@ -1268,14 +1277,14 @@ function atualizarRoque(
             l1 === 0 &&
             c1 === 0
         ) {
-            roque.pretoTorreA = false;
+            direitos.pretoTorreA = false;
         }
 
         if(
             l1 === 0 &&
             c1 === 7
         ) {
-            roque.pretoTorreH = false;
+            direitos.pretoTorreH = false;
         }
     }
 
@@ -1286,7 +1295,7 @@ function atualizarRoque(
         l2 === 7 &&
         c2 === 0
     ) {
-        roque.brancoTorreA = false;
+        direitos.brancoTorreA = false;
     }
 
 
@@ -1294,7 +1303,7 @@ function atualizarRoque(
         l2 === 7 &&
         c2 === 7
     ) {
-        roque.brancoTorreH = false;
+        direitos.brancoTorreH = false;
     }
 
 
@@ -1302,7 +1311,7 @@ function atualizarRoque(
         l2 === 0 &&
         c2 === 0
     ) {
-        roque.pretoTorreA = false;
+        direitos.pretoTorreA = false;
     }
 
 
@@ -1310,7 +1319,7 @@ function atualizarRoque(
         l2 === 0 &&
         c2 === 7
     ) {
-        roque.pretoTorreH = false;
+        direitos.pretoTorreH = false;
     }
 }
 
@@ -1790,7 +1799,7 @@ function avaliar(board, avaliacaoRapida = false) {
     pontuacao += avaliarSegurancaRei(board, false) - avaliarSegurancaRei(board, true);
     pontuacao += avaliarDesenvolvimento(board);
     pontuacao += avaliarEstruturaPeoes(board);
-    return pontuacao;
+    return -pontuacao;
 }
 
 
@@ -1930,268 +1939,135 @@ function avaliarDesenvolvimento(
    MINIMAX + ALPHA BETA
 ========================================================= */
 
-function chavePosicao(board, profundidade, maximizando) {
-    return `${board.map(linha => linha.map(peca => peca || ".").join("")).join("/")}|${profundidade}|${maximizando ? "p" : "b"}`;
+function estadoBuscaInicial() {
+    return {
+        board: copiarBoard(tabuleiro),
+        roque: {...roque},
+        enPassant: enPassant ? {...enPassant} : null
+    };
+}
+
+function atualizarEnPassantBusca(peca, origem, destino) {
+    if(peca && peca.toLowerCase() === "p" && Math.abs(destino.linha - origem.linha) === 2) {
+        return { linha: (origem.linha + destino.linha) / 2, coluna: origem.coluna };
+    }
+    return null;
+}
+
+function aplicarMovimentoBusca(estado, movimento) {
+    const peca = estado.board[movimento.origem.linha][movimento.origem.coluna];
+    const board = aplicarMovimento(estado.board, movimento.origem, movimento.destino);
+    const direitos = {...estado.roque};
+    atualizarRoque(peca, movimento.origem.linha, movimento.origem.coluna, movimento.destino.linha, movimento.destino.coluna, direitos);
+    return {
+        board,
+        roque: direitos,
+        enPassant: atualizarEnPassantBusca(peca, movimento.origem, movimento.destino)
+    };
+}
+
+function chavePosicao(estado, profundidade, maximizando) {
+    const boardKey = estado.board.map(linha => linha.map(peca => peca || ".").join("")).join("/");
+    const roqueKey = Object.entries(estado.roque).map(([chave, valor]) => `${chave[0]}${valor ? 1 : 0}`).join("");
+    const epKey = estado.enPassant ? `${estado.enPassant.linha},${estado.enPassant.coluna}` : "-";
+    return `${boardKey}|${roqueKey}|${epKey}|${profundidade}|${maximizando ? "w" : "b"}`;
+}
+
+function expandirPromocoes(movimentos, board) {
+    const resultado = [];
+    for(const movimento of movimentos) {
+        const peca = board[movimento.origem.linha][movimento.origem.coluna];
+        const chegaAoFim = peca && peca.toLowerCase() === "p" && (movimento.destino.linha === 0 || movimento.destino.linha === 7);
+        if(!chegaAoFim) {
+            resultado.push(movimento);
+            continue;
+        }
+        const tipos = ehBranca(peca) ? ["Q", "R", "B", "N"] : ["q", "r", "b", "n"];
+        for(const promocao of tipos) resultado.push({...movimento, destino: {...movimento.destino, promocao}});
+    }
+    return resultado;
+}
+
+function movimentosBusca(estado, branca) {
+    return expandirPromocoes(todosMovimentos(estado.board, branca, estado), estado.board);
 }
 
 function movimentoTatico(movimento, board) {
     const destino = board[movimento.destino.linha][movimento.destino.coluna];
-    return Boolean(destino || movimento.destino.enPassant || movimento.destino.promocao);
+    const peca = board[movimento.origem.linha][movimento.origem.coluna];
+    const promocao = peca && peca.toLowerCase() === "p" && (movimento.destino.linha === 0 || movimento.destino.linha === 7);
+    return Boolean(destino || movimento.destino.enPassant || promocao);
 }
 
-function buscaQuiescente(board, alpha, beta, maximizando, extensao = 1) {
-    const estatico = avaliar(board, true);
+function buscaQuiescente(estado, alpha, beta, maximizando, extensao = 2) {
+    const estatico = avaliar(estado.board, true);
     if(extensao === 0) return estatico;
     if(maximizando && estatico >= beta) return estatico;
     if(!maximizando && estatico <= alpha) return estatico;
     if(maximizando) alpha = Math.max(alpha, estatico);
     else beta = Math.min(beta, estatico);
 
-    const movimentos = todosMovimentos(board, maximizando).filter(m => movimentoTatico(m, board));
-    ordenarMovimentos(movimentos, board);
+    const movimentos = movimentosBusca(estado, maximizando).filter(m => movimentoTatico(m, estado.board));
+    ordenarMovimentos(movimentos, estado.board);
     for(const movimento of movimentos) {
-        const valor = buscaQuiescente(aplicarMovimento(board, movimento.origem, movimento.destino), alpha, beta, !maximizando, extensao - 1);
+        const valor = buscaQuiescente(aplicarMovimentoBusca(estado, movimento), alpha, beta, !maximizando, extensao - 1);
         if(maximizando) { alpha = Math.max(alpha, valor); if(alpha >= beta) break; }
         else { beta = Math.min(beta, valor); if(beta <= alpha) break; }
     }
     return maximizando ? alpha : beta;
 }
 
-function minimax(
-    board,
-    profundidade,
-    alpha,
-    beta,
-    maximizando
-) {
-    const chave = chavePosicao(board, profundidade, maximizando);
+function minimax(estado, profundidade, alpha, beta, maximizando) {
+    const chave = chavePosicao(estado, profundidade, maximizando);
     const salvo = cacheIA.get(chave);
     if(salvo !== undefined) return salvo;
 
-    const movimentos =
-        todosMovimentos(
-            board,
-            maximizando
-        );
-
-
-    /* XEQUE-MATE / EMPATE */
-
+    const movimentos = movimentosBusca(estado, maximizando);
     if(movimentos.length === 0) {
-
-        if(
-            emXeque(
-                board,
-                maximizando
-            )
-        ) {
-
-            if(maximizando) {
-
-                return -1000000 -
-                    profundidade;
-
-            } else {
-
-                return 1000000 +
-                    profundidade;
-            }
-        }
-
-
+        if(emXeque(estado.board, maximizando)) return maximizando ? -1000000 - profundidade : 1000000 + profundidade;
         return 0;
     }
+    if(profundidade === 0) return buscaQuiescente(estado, alpha, beta, maximizando);
 
-
-    if(profundidade === 0) {
-        const valor = buscaQuiescente(board, alpha, beta, maximizando);
-        cacheIA.set(chave, valor);
-        return valor;
-    }
-
-
-    ordenarMovimentos(
-        movimentos,
-        board
-    );
-
-
-    if(maximizando) {
-
-        let melhor =
-            -Infinity;
-
-
-        for(
-            const movimento
-            of movimentos
-        ) {
-
-            const novo =
-                aplicarMovimento(
-                    board,
-                    movimento.origem,
-                    movimento.destino
-                );
-
-
-            const valor =
-                minimax(
-                    novo,
-                    profundidade - 1,
-                    alpha,
-                    beta,
-                    false
-                );
-
-
-            melhor =
-                Math.max(
-                    melhor,
-                    valor
-                );
-
-
-            alpha =
-                Math.max(
-                    alpha,
-                    valor
-                );
-
-
-            if(beta <= alpha) {
-                break;
-            }
+    ordenarMovimentos(movimentos, estado.board);
+    const alphaInicial = alpha;
+    const betaInicial = beta;
+    let melhor = maximizando ? -Infinity : Infinity;
+    let cortou = false;
+    for(const movimento of movimentos) {
+        const valor = minimax(aplicarMovimentoBusca(estado, movimento), profundidade - 1, alpha, beta, !maximizando);
+        if(maximizando) {
+            melhor = Math.max(melhor, valor);
+            alpha = Math.max(alpha, valor);
+        } else {
+            melhor = Math.min(melhor, valor);
+            beta = Math.min(beta, valor);
         }
-
-
-        cacheIA.set(chave, melhor);
-        return melhor;
-
-    } else {
-
-        let melhor =
-            Infinity;
-
-
-        for(
-            const movimento
-            of movimentos
-        ) {
-
-            const novo =
-                aplicarMovimento(
-                    board,
-                    movimento.origem,
-                    movimento.destino
-                );
-
-
-            const valor =
-                minimax(
-                    novo,
-                    profundidade - 1,
-                    alpha,
-                    beta,
-                    true
-                );
-
-
-            melhor =
-                Math.min(
-                    melhor,
-                    valor
-                );
-
-
-            beta =
-                Math.min(
-                    beta,
-                    valor
-                );
-
-
-            if(beta <= alpha) {
-                break;
-            }
-        }
-
-
-        cacheIA.set(chave, melhor);
-        return melhor;
+        if(beta <= alpha) { cortou = true; break; }
     }
+    // Nós cortados são limites, não valores exatos; não os reutilizamos como exatos.
+    if(!cortou && alpha >= alphaInicial && beta <= betaInicial) cacheIA.set(chave, melhor);
+    return melhor;
 }
-
-
-/* =========================================================
-   ESCOLHER JOGADA DO COMPUTADOR
-========================================================= */
 
 function escolherMelhorMovimento() {
     cacheIA = new Map();
-
-    const movimentos =
-        todosMovimentos(
-            tabuleiro,
-            false
-        );
-
-
-    if(movimentos.length === 0) {
-        return null;
-    }
-
-
-    ordenarMovimentos(
-        movimentos,
-        tabuleiro
-    );
-
+    const estado = estadoBuscaInicial();
+    const movimentos = movimentosBusca(estado, false);
+    if(movimentos.length === 0) return null;
+    ordenarMovimentos(movimentos, estado.board);
 
     let melhorMovimento = null;
-
-    let melhorValor =
-        Infinity;
-
-
-    for(
-        const movimento
-        of movimentos
-    ) {
-
-        const novo =
-            aplicarMovimento(
-                tabuleiro,
-                movimento.origem,
-                movimento.destino
-            );
-
-
-        const valor =
-            minimax(
-                novo,
-                nivel - 1,
-                -Infinity,
-                Infinity,
-                true
-            );
-
-
-        if(
-            valor < melhorValor
-        ) {
-
+    let melhorValor = Infinity; // score positivo favorece as brancas; o computador preto minimiza.
+    for(const movimento of movimentos) {
+        const valor = minimax(aplicarMovimentoBusca(estado, movimento), nivel - 1, -Infinity, Infinity, true);
+        if(valor < melhorValor) {
             melhorValor = valor;
-
-            melhorMovimento =
-                movimento;
+            melhorMovimento = movimento;
         }
     }
-
-
     return melhorMovimento;
 }
-
 
 /* =========================================================
    JOGADA DO COMPUTADOR
