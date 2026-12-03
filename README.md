@@ -18,7 +18,7 @@
 - **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/xadrez)**
 - **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
 
-A versão atual deste repositório é **2.7.0** e permanece na raiz do projeto. O modo local para dois jogadores foi adicionado nesta versão. A versão anterior foi preservada como [`xadrez2.6.3`](./versoes-antigas/xadrez2.6.3/).
+A versão atual deste repositório é **2.7.0** e permanece na raiz do projeto. Esta versão inclui a IA corrigida e fortalecida, além do modo local para dois jogadores. A versão anterior foi preservada como [`xadrez2.6.3`](./versoes-antigas/xadrez2.6.3/).
 
 ## O que foi melhorado nesta separação
 
@@ -31,6 +31,8 @@ Esta versão foi organizada como um projeto independente a partir do jogo public
 - banner e favicon próprios do jogo;
 - identidade visual renovada com nova hierarquia, paleta, espaçamento e estados responsivos;
 - remoção dos arquivos de coleta de dados e dos backups técnicos.
+- correção da perspectiva do minimax, do cache alpha-beta e dos estados de roque/en passant;
+- busca de promoções e testes automatizados de regressão da IA.
 
 **Xadrez** preserva as funcionalidades centrais do jogo: O jogo preserva o tabuleiro interativo, seleção de peças, validação de movimentos, xeque, xeque-mate, empate, o adversário controlado pelo computador e agora também permite uma partida local entre duas pessoas. A interface foi aprimorada com coordenadas, histórico em formato de partida, peças capturadas, promoção escolhida pelo jogador, desfazer da última rodada, virar tabuleiro e abandono de partida.
 
@@ -122,6 +124,6 @@ As versões antigas preservadas foram organizadas em [`versoes-antigas/`](./vers
 - `xadrez2.2` — versão preservada antes da correção do xeque-mate
 - `xadrez2.3` — versão preservada antes da documentação da fonte de verdade
 - `xadrez2.4` — versão preservada antes da melhoria completa da identidade visual
-- `xadrez2.6.3` — versão preservada antes do modo local para dois jogadores
+- `xadrez2.6.3` — versão preservada antes do modo local para dois jogadores e da IA fortalecida
 
 A versão 2.7.0 permanece na raiz e é a versão publicada.
