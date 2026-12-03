@@ -1,6 +1,6 @@
 # Xadrez
 
-> partida de xadrez no navegador contra o computador, criada por [Gabriel Lúcio de Araújo](https://github.com/gabrielaraujo-eng).
+> partida de xadrez no navegador contra o computador ou em modo local para dois jogadores, criada por [Gabriel Lúcio de Araújo](https://github.com/gabrielaraujo-eng).
 
 <p align="center">
   <a href="https://gabrielaraujo-eng.github.io/xadrez/">
@@ -10,7 +10,7 @@
 
 <p align="center"><strong><a href="https://gabrielaraujo-eng.github.io/xadrez/">▶ Jogar Xadrez</a></strong></p>
 
-**Xadrez** é uma partida completa no navegador contra o computador. Clique em uma peça, escolha uma casa válida e tente alcançar o xeque-mate em um tabuleiro clássico.
+**Xadrez** é uma partida completa no navegador contra o computador ou para duas pessoas no mesmo dispositivo. Clique em uma peça, escolha uma casa válida e tente alcançar o xeque-mate em um tabuleiro clássico.
 
 ## Jogar
 
@@ -18,7 +18,7 @@
 - **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/xadrez)**
 - **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
 
-A versão atual deste repositório é **2.6.3** e permanece na raiz do projeto. Esta também é a **versão favorita do criador**. A versão anterior foi preservada como [`xadrez1.0`](./versoes-antigas/xadrez1.0/).
+A versão atual deste repositório é **2.7.0** e permanece na raiz do projeto. O modo local para dois jogadores foi adicionado nesta versão. A versão anterior foi preservada como [`xadrez2.6.3`](./versoes-antigas/xadrez2.6.3/).
 
 ## O que foi melhorado nesta separação
 
@@ -32,19 +32,22 @@ Esta versão foi organizada como um projeto independente a partir do jogo public
 - identidade visual renovada com nova hierarquia, paleta, espaçamento e estados responsivos;
 - remoção dos arquivos de coleta de dados e dos backups técnicos.
 
-**Xadrez** preserva as funcionalidades centrais do jogo: O jogo preserva o tabuleiro interativo, seleção de peças, validação de movimentos, xeque, xeque-mate, empate e o adversário controlado pelo computador. A interface foi aprimorada com coordenadas, histórico em formato de partida, peças capturadas, promoção escolhida pelo jogador, desfazer da última rodada, virar tabuleiro e abandono de partida.
+**Xadrez** preserva as funcionalidades centrais do jogo: O jogo preserva o tabuleiro interativo, seleção de peças, validação de movimentos, xeque, xeque-mate, empate, o adversário controlado pelo computador e agora também permite uma partida local entre duas pessoas. A interface foi aprimorada com coordenadas, histórico em formato de partida, peças capturadas, promoção escolhida pelo jogador, desfazer da última rodada, virar tabuleiro e abandono de partida.
 
 ## Controles
 
-> **Versão atual para jogadores: 2.6.3** — versão favorita do criador.
+> **Versão atual para jogadores: 2.7.0** — agora com modo local para dois jogadores.
 
 | Ação | Teclado e mouse | Touch |
 | --- | --- | --- |
 | Selecionar peça | clicar na peça | tocar na peça |
 | Mover peça | clicar na casa de destino | tocar na casa de destino |
 | Reiniciar partida | botão **Nova partida** | botão na interface |
+| Alternar modo | botão **Modo de jogo** | botão na interface |
 | Consultar estado | painel do tabuleiro | painel da interface |
 | Acessibilidade | Tab percorre casas e o estado é anunciado | instruções e estado textual disponíveis |
+
+No modo **Contra o computador**, você joga com as brancas e a IA controla as pretas. No modo **Dois jogadores**, as pessoas alternam os turnos no mesmo dispositivo: Jogador 1 fica com as brancas e Jogador 2 com as pretas.
 
 As jogadas válidas, xeque, xeque-mate, empate e movimentos especiais são tratados pelo motor separado em `app.js`.
 
@@ -80,6 +83,7 @@ Não há backend próprio neste repositório.
 ├── testes/                    # testes automatizados do motor
 ├── assets/                    # banner e favicon do projeto
 ├── versoes-antigas/           # versões históricas preservadas
+│   └── xadrez2.6.3/           # snapshot anterior ao modo para dois jogadores
 ├── README.md                  # documentação do projeto
 └── .github/workflows/pages.yml # publicação no GitHub Pages
 ```
@@ -90,7 +94,7 @@ A partida roda localmente no navegador. O jogo não envia movimentos, nomes ou d
 
 ## Roadmap
 
-- adicionar testes de fumaça para a abertura e o fluxo principal;
+- adicionar testes de fumaça para a abertura, os dois modos e o fluxo principal;
 - revisar o carregamento das dependências CDN e oferecer uma estratégia offline;
 - melhorar acessibilidade de menus, diálogos e indicadores da interface;
 - adicionar uma página de changelog para as próximas versões.
@@ -118,3 +122,6 @@ As versões antigas preservadas foram organizadas em [`versoes-antigas/`](./vers
 - `xadrez2.2` — versão preservada antes da correção do xeque-mate
 - `xadrez2.3` — versão preservada antes da documentação da fonte de verdade
 - `xadrez2.4` — versão preservada antes da melhoria completa da identidade visual
+- `xadrez2.6.3` — versão preservada antes do modo local para dois jogadores
+
+A versão 2.7.0 permanece na raiz e é a versão publicada.

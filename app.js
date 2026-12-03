@@ -17,6 +17,11 @@ const newGameButton = document.getElementById("new-game");
 const flipBoardButton = document.getElementById("flip-board");
 const resignButton = document.getElementById("resign");
 const difficultyButton = document.getElementById("difficulty-button");
+const modeButton = document.getElementById("mode-button");
+const modeHTML = document.getElementById("modo-jogo");
+const topbarModeHTML = document.getElementById("topbar-mode");
+const whitePlayerHTML = document.getElementById("white-player-name");
+const blackPlayerHTML = document.getElementById("black-player-name");
 const lastMoveHTML = document.getElementById("last-move");
 
 
@@ -71,6 +76,7 @@ let jogoAcabou = false;
 let historico = [];
 
 let nivel = 3;
+let modoJogo = "computador";
 let orientacao = "brancas";
 let ultimoMovimento = null;
 let estadosAnteriores = [];
@@ -179,7 +185,7 @@ function desenhar() {
         }
     }
     atualizarCapturas();
-    undoButton.disabled = estadosAnteriores.length === 0 || vez === "pretas";
+    undoButton.disabled = estadosAnteriores.length === 0 || (modoJogo === "computador" && vez === "pretas");
 }
 
 /* =========================================================
@@ -187,7 +193,8 @@ function desenhar() {
 ========================================================= */
 
 function clicarCasa(linha, coluna) {
-    if(jogoAcabou || vez !== "brancas" || movimentoEmPromocao) return;
+    if(jogoAcabou || movimentoEmPromocao) return;
+    const ladoDaVez = vez === "brancas";
     const peca = tabuleiro[linha][coluna];
     if(selecionada) {
         const movimento = movimentosPossiveis.find(m => m.linha === linha && m.coluna === coluna);
@@ -205,15 +212,15 @@ function clicarCasa(linha, coluna) {
             return;
         }
     }
-    if(peca && ehBranca(peca)) {
+    if(peca && ehBranca(peca) === ladoDaVez) {
         selecionada = { linha, coluna };
-        movimentosPossiveis = movimentosLegais(linha, coluna, tabuleiro, true);
+        movimentosPossiveis = movimentosLegais(linha, coluna, tabuleiro, ladoDaVez);
         desenhar();
     }
 }
 
 function pecaEhPromovida(peca, linhaDestino) {
-    return peca === "P" && linhaDestino === 0;
+    return (peca === "P" && linhaDestino === 0) || (peca === "p" && linhaDestino === 7);
 }
 
 function concluirJogadaHumana(movimento) {
@@ -221,21 +228,23 @@ function concluirJogadaHumana(movimento) {
     origemPendente = null;
     const pecaMovida = tabuleiro[origem.linha][origem.coluna];
     executarJogada(origem.linha, origem.coluna, movimento.linha, movimento.coluna, movimento);
-    vez = "pretas";
+    vez = vez === "brancas" ? "pretas" : "brancas";
     lastMoveHTML.textContent = `Última jogada: ${nomePeca(pecaMovida)} de ${casaNome(origem.linha, origem.coluna)} para ${casaNome(movimento.linha, movimento.coluna)}.`;
     ultimoMovimento = { origem: {...origem}, destino: {...movimento} };
     desenhar();
     verificarEstado();
     if(!jogoAcabou) {
         atualizarStatus();
-        computadorTimer = setTimeout(jogadaComputador, 280);
+        if(modoJogo === "computador" && vez === "pretas") computadorTimer = setTimeout(jogadaComputador, 280);
     }
 }
 
 function abrirPromocao(movimento) {
     movimentoEmPromocao = movimento;
     promotionChoices.innerHTML = "";
-    for(const tipo of ["Q", "R", "B", "N"]) {
+    const pecaOrigem = tabuleiro[origemPendente.linha][origemPendente.coluna];
+    const tipos = ehBranca(pecaOrigem) ? ["Q", "R", "B", "N"] : ["q", "r", "b", "n"];
+    for(const tipo of tipos) {
         const botao = document.createElement("button");
         botao.type = "button";
         botao.className = "promotion-choice";
@@ -1407,6 +1416,7 @@ function capturarEstado() {
         roque: {...roque},
         enPassant: enPassant ? {...enPassant} : null,
         historico: [...historico],
+        vez,
         ultimoMovimento: ultimoMovimento ? {origem: {...ultimoMovimento.origem}, destino: {...ultimoMovimento.destino}} : null
     };
 }
@@ -1416,12 +1426,13 @@ function restaurarEstado(estado) {
     roque = {...estado.roque};
     enPassant = estado.enPassant ? {...estado.enPassant} : null;
     historico = [...estado.historico];
+    vez = estado.vez || "brancas";
     ultimoMovimento = estado.ultimoMovimento;
-    vez = "brancas";
     jogoAcabou = false;
     selecionada = null;
     movimentosPossiveis = [];
     atualizarHistorico();
+    atualizarModoInterface();
     atualizarStatus();
     desenhar();
 }
@@ -2188,7 +2199,7 @@ function escolherMelhorMovimento() {
 
 function jogadaComputador() {
     computadorTimer = null;
-    if(jogoAcabou) return;
+    if(jogoAcabou || modoJogo !== "computador" || vez !== "pretas") return;
 
 
     const movimento =
@@ -2310,12 +2321,12 @@ function verificarEstado() {
             if(branca) {
 
                 statusHTML.querySelector(".status-icon").textContent = "♟";
-                statusHTML.querySelector(".status-copy strong").textContent = "Xeque-mate! Computador venceu.";
+                statusHTML.querySelector(".status-copy strong").textContent = modoJogo === "computador" ? "Xeque-mate! Computador venceu." : "Xeque-mate! Jogador das brancas venceu.";
 
             } else {
 
                 statusHTML.querySelector(".status-icon").textContent = "🏆";
-                statusHTML.querySelector(".status-copy strong").textContent = "Xeque-mate! Você venceu.";
+                statusHTML.querySelector(".status-copy strong").textContent = modoJogo === "computador" ? "Xeque-mate! Você venceu." : "Xeque-mate! Jogador das pretas venceu.";
             }
 
         } else {
@@ -2337,7 +2348,9 @@ function verificarEstado() {
     ) {
 
         statusHTML.querySelector(".status-icon").textContent = "⚠";
-        statusHTML.querySelector(".status-copy strong").textContent = branca ? "Você está em xeque!" : "Computador está em xeque!";
+        statusHTML.querySelector(".status-copy strong").textContent = modoJogo === "computador"
+            ? (branca ? "Você está em xeque!" : "Computador está em xeque!")
+            : (branca ? "Jogador das brancas está em xeque!" : "Jogador das pretas está em xeque!");
 
     } else {
 
@@ -2355,7 +2368,7 @@ function atualizarStatus() {
     const icon = statusHTML.querySelector(".status-icon");
     const copy = statusHTML.querySelector(".status-copy strong");
     icon.textContent = vez === "brancas" ? "♙" : "♟";
-    copy.textContent = vez === "brancas" ? "Sua vez" : "Computador pensando...";
+    copy.textContent = modoJogo === "computador" ? (vez === "brancas" ? "Sua vez" : "Computador pensando...") : (vez === "brancas" ? "Vez das brancas" : "Vez das pretas");
 }
 
 /* =========================================================
@@ -2371,6 +2384,21 @@ function trocarDificuldade() {
 /* =========================================================
    REINICIAR
 ========================================================= */
+
+function atualizarModoInterface() {
+    const doisJogadores = modoJogo === "dois";
+    modeHTML.textContent = doisJogadores ? "Dois jogadores" : "Contra o computador";
+    modeButton.setAttribute("aria-label", doisJogadores ? "Voltar para jogar contra o computador" : "Ativar modo para dois jogadores");
+    topbarModeHTML.textContent = doisJogadores ? "OFFLINE · 2 JOGADORES" : "OFFLINE · SEU TURNO";
+    whitePlayerHTML.textContent = doisJogadores ? "Jogador 1" : "Você";
+    blackPlayerHTML.textContent = doisJogadores ? "Jogador 2" : "Computador";
+}
+
+function alternarModo() {
+    modoJogo = modoJogo === "computador" ? "dois" : "computador";
+    atualizarModoInterface();
+    reiniciar();
+}
 
 function reiniciar() {
     if(computadorTimer) clearTimeout(computadorTimer);
@@ -2400,9 +2428,11 @@ function desfazerJogada() {
 }
 
 function abandonarPartida() {
-    if(jogoAcabou || vez !== "brancas") return;
+    if(jogoAcabou || (modoJogo === "computador" && vez !== "brancas")) return;
     jogoAcabou = true;
-    statusHTML.querySelector("strong").textContent = "Você abandonou a partida";
+    statusHTML.querySelector("strong").textContent = modoJogo === "computador"
+        ? "Você abandonou a partida"
+        : `Jogador das ${vez === "brancas" ? "brancas" : "pretas"} abandonou a partida`;
     statusHTML.querySelector(".status-icon").textContent = "⚑";
     desenhar();
 }
@@ -2417,6 +2447,7 @@ undoButton.addEventListener("click", desfazerJogada);
 flipBoardButton.addEventListener("click", alternarOrientacao);
 resignButton.addEventListener("click", abandonarPartida);
 difficultyButton.addEventListener("click", trocarDificuldade);
+modeButton.addEventListener("click", alternarModo);
 promotionModal.addEventListener("click", event => { if(event.target === promotionModal) { promotionModal.hidden = true; movimentoEmPromocao = null; origemPendente = null; estadosAnteriores.pop(); } });
 
 /* =========================================================
