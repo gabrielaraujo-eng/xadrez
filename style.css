@@ -136,7 +136,9 @@ button:focus-visible { outline: 3px solid #ffdc67; outline-offset: 3px; box-shad
 @media (max-width: 980px) {
   .app-shell { padding: 25px 20px; }
   .topbar { margin-bottom: 32px; }
-  .game-layout { grid-template-columns: minmax(0, 720px); justify-content: center; gap: 28px; }
+  .game-layout { width: 100%; grid-template-columns: minmax(0, 720px); justify-content: center; gap: 28px; }
+  .board-column { width: min(720px, calc(100vw - 40px)); max-width: none; flex: 0 0 auto; }
+  #tabuleiro { width: 100%; height: auto; aspect-ratio: 1 / 1; }
   .side-panel { display: grid; min-width: 0; grid-template-columns: 1fr 1fr; }
   .status-card, .moves-card { grid-column: span 2; }
   .rules-note { grid-column: span 2; }
@@ -148,6 +150,7 @@ button:focus-visible { outline: 3px solid #ffdc67; outline-offset: 3px; box-shad
   .topbar h1 { font-size: 22px; }
   .topbar-meta { display: none; }
   .game-layout { gap: 19px; }
+  .board-column { width: calc(100vw - 20px); }
   .board-frame { padding: 7px; border-radius: 17px; }
   #tabuleiro { border-width: 2px; border-radius: 11px; }
   .casa { font-size: clamp(27px, 11vw, 50px); }
