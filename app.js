@@ -18,6 +18,7 @@ const flipBoardButton = document.getElementById("flip-board");
 const resignButton = document.getElementById("resign");
 const difficultyButton = document.getElementById("difficulty-button");
 const modeButton = document.getElementById("mode-button");
+const modeButtonLabelHTML = document.getElementById("mode-button-label");
 const modeHTML = document.getElementById("modo-jogo");
 const topbarModeHTML = document.getElementById("topbar-mode");
 const whitePlayerHTML = document.getElementById("white-player-name");
@@ -2264,6 +2265,7 @@ function trocarDificuldade() {
 function atualizarModoInterface() {
     const doisJogadores = modoJogo === "dois";
     modeHTML.textContent = doisJogadores ? "Dois jogadores" : "Contra o computador";
+    modeButtonLabelHTML.textContent = doisJogadores ? "Computador" : "2 jogadores";
     modeButton.setAttribute("aria-label", doisJogadores ? "Voltar para jogar contra o computador" : "Ativar modo para dois jogadores");
     topbarModeHTML.textContent = doisJogadores ? "OFFLINE · 2 JOGADORES" : "OFFLINE · SEU TURNO";
     whitePlayerHTML.textContent = doisJogadores ? "Jogador 1" : "Você";
