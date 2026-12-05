@@ -18,7 +18,7 @@
 - **[Ver o código no GitHub](https://github.com/gabrielaraujo-eng/xadrez)**
 - **[Abrir o Arcade Gabriel](https://gabriel-lucio-arcade-c27ec.web.app/)**
 
-A versão atual deste repositório é **2.8.3** e permanece na raiz do projeto. Esta versão inclui a IA corrigida e fortalecida, layout móvel estável e escolha de jogar com brancas ou pretas. A versão anterior foi preservada como [`xadrez2.8.1`](./versoes-antigas/xadrez2.8.1/).
+A versão atual deste repositório é **2.8.3** e permanece na raiz do projeto. Esta versão inclui a IA corrigida e fortalecida, layout móvel estável, escolha de jogar com brancas ou pretas e indicador visual de pensamento. As versões anteriores foram preservadas como [`xadrez2.8.2`](./versoes-antigas/xadrez2.8.2/) e [`xadrez2.8.1`](./versoes-antigas/xadrez2.8.1/).
 
 ## O que foi melhorado nesta separação
 
@@ -127,5 +127,6 @@ As versões antigas preservadas foram organizadas em [`versoes-antigas/`](./vers
 - `xadrez2.6.3` — versão preservada antes do modo local para dois jogadores
 - `xadrez2.7` — versão preservada antes da correção e do fortalecimento da IA
 - `xadrez2.8.1` — versão preservada antes da escolha de cor do jogador
+- `xadrez2.8.2` — versão preservada antes do indicador visual de pensamento da IA
 
-A versão 2.8.3 permanece na raiz e é a versão publicada. A versão 2.8.3 adiciona a escolha de cor do jogador.
+A versão 2.8.3 permanece na raiz e é a versão publicada. A versão 2.8.3 adiciona o indicador visual de pensamento da IA.
