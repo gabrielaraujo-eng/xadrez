@@ -2162,7 +2162,7 @@ function jogadaComputador() {
 
 
     ultimoMovimento = { origem: {...movimento.origem}, destino: {...movimento.destino} };
-    vez = "brancas";
+    vez = corJogador;
 
 
     desenhar();
@@ -2182,6 +2182,9 @@ function jogadaComputador() {
 ========================================================= */
 
 function verificarEstado() {
+
+    statusHTML.classList.remove("is-thinking");
+    statusHTML.setAttribute("aria-busy", "false");
 
     const branca =
         vez === "brancas";
@@ -2257,6 +2260,9 @@ function atualizarStatus() {
     if(jogoAcabou) return;
     const icon = statusHTML.querySelector(".status-icon");
     const copy = statusHTML.querySelector(".status-copy strong");
+    const pensando = modoJogo === "computador" && vez !== corJogador;
+    statusHTML.classList.toggle("is-thinking", pensando);
+    statusHTML.setAttribute("aria-busy", pensando ? "true" : "false");
     icon.textContent = vez === "brancas" ? "♙" : "♟";
     copy.textContent = modoJogo === "computador"
         ? (vez === corJogador ? "Sua vez" : "Computador pensando...")

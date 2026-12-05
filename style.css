@@ -91,6 +91,15 @@ button { font: inherit; }
 .status-copy { display: flex; flex-direction: column; gap: 4px; }
 .status-copy small, .setting-row small, .section-heading small { color: #8ba4ae; font-size: 9px; font-weight: 700; letter-spacing: .15em; }
 .status-copy strong { font: 600 17px 'Space Grotesk', sans-serif; }
+.thinking-dots { display: none; gap: 4px; align-items: center; height: 5px; }
+.thinking-dots i { display: block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .25; animation: thinking-dot 1.2s infinite ease-in-out; }
+.thinking-dots i:nth-child(2) { animation-delay: .18s; }
+.thinking-dots i:nth-child(3) { animation-delay: .36s; }
+.status-card.is-thinking { border-color: rgba(140,224,182,.62); }
+.status-card.is-thinking .status-icon { animation: thinking-pulse 1.2s infinite ease-in-out; }
+.status-card.is-thinking .thinking-dots { display: flex; color: var(--accent); }
+@keyframes thinking-dot { 0%, 60%, 100% { opacity: .25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
+@keyframes thinking-pulse { 0%, 100% { transform: scale(1); opacity: .75; } 50% { transform: scale(1.08); opacity: 1; } }
 .control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 .control-button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 45px; border: 1px solid var(--line); border-radius: 12px; color: #cbd7dc; background: rgba(20,34,48,.8); cursor: pointer; font-size: 12px; font-weight: 600; transition: .18s; }
 button:focus-visible { outline: 3px solid #ffdc67; outline-offset: 3px; box-shadow: 0 0 0 2px #081016; }
@@ -255,6 +264,7 @@ body {
   background: #e9f4ec;
   box-shadow: none;
 }
+.status-card.is-thinking { border-color: #8cbea0; }
 .status-icon { color: var(--accent); background: #d7eadc; }
 .status-copy strong { color: var(--text); }
 .control-button, .setting-row, .moves-card {
