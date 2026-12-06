@@ -1,6 +1,7 @@
 # Xadrez
 
 > partida de xadrez no navegador contra o computador ou em modo local para dois jogadores, criada por [Gabriel Lúcio de Araújo](https://github.com/gabrielaraujo-eng).
+![Repository Size](https://img.shields.io/github/repo-size/gabrielaraujo-eng/xadrez)
 
 <p align="center">
   <a href="https://gabrielaraujo-eng.github.io/xadrez/">
